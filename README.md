@@ -1,7 +1,7 @@
 # 基于多智能体协同的软件缺陷分诊与协同处理系统
 
 毕设新项目（JavaWeb 业务层 + Vue 3 前端），底层复用现有 GroupChat Node/TS 多 Agent 协同服务作为独立微服务。
-选题与分工依据：`D:\GroupChat\docs\thesis-proposal.md`；接口契约见 `D:\GroupChat\docs\javaweb-bridge-contract.md`。
+选题与分工依据：[`docs/thesis-proposal.md`](docs/thesis-proposal.md)；接口契约见 [`docs/javaweb-bridge-contract.md`](docs/javaweb-bridge-contract.md)。
 
 ## 目录结构
 
@@ -22,6 +22,7 @@ GroupChatThesis/
 ├─ db/
 │  ├─ schema.sql             建库建表（utf8mb4）
 │  └─ seed.sql               内置角色
+├─ docs/                      选题一页纸 + Node↔JavaWeb 接口契约（随仓库副本）
 └─ README.md
 ```
 
