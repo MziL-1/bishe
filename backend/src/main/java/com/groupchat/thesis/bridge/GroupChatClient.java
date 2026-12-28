@@ -63,6 +63,22 @@ public class GroupChatClient {
         .toBodilessEntity();
   }
 
+  /**
+   * POST /api/rooms — 契约扩展接口：原子创建房间并校验 sessionId 独占。
+   *
+   * @param request { id, name, members, maxTurns?, contextHistoryCount? }
+   * @return RoomInfo { id, name, members, messages }
+   */
+  @SuppressWarnings("unchecked")
+  public Map<String, Object> createRoom(Map<String, Object> request) {
+    return http.post()
+        .uri("/api/rooms")
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(request)
+        .retrieve()
+        .body(Map.class);
+  }
+
   /** GET /api/room/:id/memory — 契约扩展接口（Node 侧补后可用）。 */
   @SuppressWarnings("unchecked")
   public List<Map<String, Object>> memory(String roomId) {

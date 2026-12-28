@@ -1,5 +1,6 @@
 package com.groupchat.thesis.common;
 
+import com.groupchat.thesis.bridge.BridgeException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -21,6 +22,12 @@ public class GlobalExceptionHandler {
   @ExceptionHandler({IllegalArgumentException.class, IllegalStateException.class})
   public ResponseEntity<ApiResponse<Void>> handleBadRequest(RuntimeException e) {
     return ResponseEntity.badRequest().body(ApiResponse.error(400, e.getMessage()));
+  }
+
+  @ExceptionHandler(BridgeException.class)
+  public ResponseEntity<ApiResponse<Void>> handleBridge(BridgeException e) {
+    return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+        .body(ApiResponse.error(502, e.getMessage()));
   }
 
   @ExceptionHandler(Exception.class)
