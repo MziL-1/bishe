@@ -83,12 +83,17 @@ GroupChatThesis/
 - 前端缺陷看板（`frontend/src/views/DefectBoard.vue`）：提缺陷、列表、分诊/开始/提交验收/通过/打回/重新处理、打开协同房间并实时看消息（含撤回、成员状态）。
 - 单测 21 项全绿（状态机、缺陷服务、房间绑定、SSE 解析）。
 
-**W1 · 待 @w 负责部分**
-- 登录与 RBAC（JWT/会话、角色拦截）；当前缺陷/房间接口暂未挂权限拦截。
-- 项目/版本/项目知识库 CRUD，并投影到 Node 房间共享记忆（`PUT /api/room/:id/memory`）。
+**W1 · w 负责部分（已完成）**
+- 登录与 RBAC：PBKDF2 口令哈希 + 24h Bearer token（内存会话）、`/api/auth/login|register|me|logout`、`AuthInterceptor` + `@RequireRole`；`/api/events` 支持 `?token=`。
+- 项目/版本/知识库 CRUD，`POST /api/projects/{id}/knowledge/projection` 幂等建 `proj-<id>` 并全量投影共享记忆。
+- 前端登录/注册、路由守卫、项目建档与知识库页。
+
+**个人协作空间（已完成）**
+- 后端 `personal/`：`GET/POST /api/goals`、`GET /api/goals/{roomId}`、`POST/PATCH/DELETE /api/goals/{roomId}/tasks`、`/start-task`（下发 `/task <目标>`）、`/stop-task`、`/messages`、`/export`（目标+子任务+房间消息汇总），按 `ownerUserId` 做归属校验（403）。
+- 前端 `/personal`（`PersonalSpace.vue`）：建目标与房间、子任务状态切换、`/task` 启动/停止、房间消息与撤回、成员状态、导出 JSON。
+- 与团队主线复用同一套 Node 房间隔离、轮次/迟到、撤回、问题面板与 SSE 事件流。
 
 ## 下一步
 
-- 个人协作空间（`goal:<id>` + `/task`）与迭代统计。
-- 消息引用同步（`message_ref` 写入）与审计日志。
-- 前端路由拆分（登录页/项目页/缺陷看板/个人空间）。
+- 迭代统计与消息引用同步（`message_ref` 写入）、审计日志。
+- 实库联调：导入 `db/schema.sql`、`db/seed.sql`，注册/登录 → 项目建档 → 知识库投影 → 提缺陷 → 预分诊/裁决 → 验收统计；个人空间建目标 → `/task` 接力 → 导出。
