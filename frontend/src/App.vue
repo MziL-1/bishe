@@ -39,7 +39,7 @@ async function signOut(): Promise<void> {
       <nav>
         <router-link class="nav-item" to="/defects">团队缺陷分诊</router-link>
         <router-link class="nav-item" to="/projects">项目建档与知识库</router-link>
-        <span class="nav-item nav-item--disabled">个人协作空间</span>
+        <router-link class="nav-item" to="/personal">个人协作空间</router-link>
         <span class="nav-item nav-item--disabled">迭代统计</span>
       </nav>
       <div v-if="user" class="sidebar__user">
@@ -54,7 +54,9 @@ async function signOut(): Promise<void> {
           {{
             route.name === "projects"
               ? "项目建档"
-              : route.name === "login"
+              : route.name === "personal"
+                ? "个人协作空间"
+                : route.name === "login"
                 ? "账号"
                 : "工作台"
           }}
