@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { fetchHealth, type HealthInfo } from "./api/http";
+import DefectBoard from "./views/DefectBoard.vue";
 
 const health = ref<HealthInfo | null>(null);
 const error = ref<string | null>(null);
@@ -34,15 +35,7 @@ onMounted(async () => {
         <span v-else class="status">检查后端…</span>
       </header>
 
-      <section class="card">
-        <h3>下一步（W1）</h3>
-        <ul>
-          <li>登录与 RBAC</li>
-          <li>项目建档与项目知识库</li>
-          <li>缺陷 CRUD 与状态机（待分诊 → 已分诊 → 处理中 → 待验收 → 已关闭 / 已打回）</li>
-          <li>项目 / 缺陷 ↔ Node 房间映射（<code>proj:&lt;id&gt;</code>、<code>goal:&lt;id&gt;</code>）</li>
-        </ul>
-      </section>
+      <DefectBoard />
     </main>
   </div>
 </template>

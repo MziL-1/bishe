@@ -62,17 +62,33 @@ GroupChatThesis/
    npm run dev
    ```
 
-## 已完成（项目骨架）
+## 已完成
 
+**项目骨架**
 - 可编译、可启动的 Spring Boot 后端：健康检查、统一响应、异常处理、CORS、MyBatis-Plus 配置。
-- 10 张业务表 + 9 个实体 + Mapper：用户/角色/项目/版本/项目知识库/缺陷/房间绑定/消息引用/任务/审计。
-- 缺陷状态机（纯 Java，带单测）：`待分诊→已分诊→处理中→待验收→已关闭|已打回`，打回可回到处理中。
-- Node 协同服务客户端骨架（`GroupChatClient`）：对齐契约里的 `/api/state`、`/api/room/:id`、发消息、撤回、共享记忆；token 只存后端。
-- Vue 3 前端骨架：标题、后端健康状态、下一阶段页面占位。
+- 10 张业务表 + 10 个实体 + Mapper：用户/角色/项目/版本/项目知识库/缺陷/房间绑定/消息引用/任务/审计。
+- Node 协同服务客户端（`GroupChatClient`）：`/api/state`、`/api/room/:id`、发消息、撤回、共享记忆、`POST /api/rooms`；token 只存后端。
 
-## 下一步（W1 起）
+**W1 · groupchat 负责部分（已完成）**
+- 缺陷 CRUD 与状态机接口（`DefectController` / `DefectService`）：
+  - `GET/POST /api/projects/{projectId}/defects`、`GET/PATCH/DELETE /api/defects/{id}`
+  - `POST /api/defects/{id}/suggestion`（保存 Agent 预分诊建议，不改状态）
+  - `POST /api/defects/{id}/triage`（负责人一键裁决：改严重度/模块/指派/备注，`待分诊→已分诊`）
+  - `POST /api/defects/{id}/start`、`/submit-acceptance`、`/accept`、`/reject`、`/rework`
+  - 规则：只有待分诊可删/存建议，已关闭不可改，状态流转只走状态机；Agent 不直接改状态。
+- 缺陷 ↔ Node 房间映射与消息代理（`RoomBindingService` / `RoomController`）：
+  - `POST/GET /api/defects/{id}/room`（幂等绑定 `defect:<id>`；Node 返回 409 时复用已有房间）
+  - `GET /api/rooms/{roomId}`、`POST /api/rooms/{roomId}/messages`、`POST /api/rooms/{roomId}/retract`
+- SSE 转发：`GET /api/events`（`GroupChatEventRelay` 订阅 Node `/api/events` 并重连，浏览器只连 JavaWeb）。
+- 前端缺陷看板（`frontend/src/views/DefectBoard.vue`）：提缺陷、列表、分诊/开始/提交验收/通过/打回/重新处理、打开协同房间并实时看消息（含撤回、成员状态）。
+- 单测 21 项全绿（状态机、缺陷服务、房间绑定、SSE 解析）。
 
-- 登录与 RBAC（JWT/会话、角色拦截）。
-- 项目建档 + 知识库 CRUD，并投影到 Node 房间共享记忆（`PUT /api/room/:id/memory`，需先按契约在 Node 侧补该扩展接口）。
-- 缺陷 CRUD 与状态机接口；项目/缺陷 ↔ `roomId` 映射（`proj:<id>` / `goal:<id>`）。
-- SSE 事件接入（`/api/events`）与消息引用同步、个人空间 `/task` 对接。
+**W1 · 待 @w 负责部分**
+- 登录与 RBAC（JWT/会话、角色拦截）；当前缺陷/房间接口暂未挂权限拦截。
+- 项目/版本/项目知识库 CRUD，并投影到 Node 房间共享记忆（`PUT /api/room/:id/memory`）。
+
+## 下一步
+
+- 个人协作空间（`goal:<id>` + `/task`）与迭代统计。
+- 消息引用同步（`message_ref` 写入）与审计日志。
+- 前端路由拆分（登录页/项目页/缺陷看板/个人空间）。
