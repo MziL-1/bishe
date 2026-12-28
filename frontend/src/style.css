@@ -198,6 +198,16 @@ button.ghost {
   font-size: 12px;
 }
 
+.suggestion {
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.suggestion summary {
+  cursor: pointer;
+  color: #4338ca;
+}
+
 .triage {
   margin-top: 12px;
   padding-top: 12px;

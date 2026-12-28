@@ -87,6 +87,11 @@ export function saveSuggestion(id: number, aiSuggestion: string): Promise<Defect
   });
 }
 
+/** 从缺陷协同房间的 Agent 回复同步预分诊建议（只写建议不改状态）。 */
+export function syncSuggestion(id: number): Promise<Defect> {
+  return request<Defect>(`/api/defects/${id}/suggestion/sync`, { method: "POST" });
+}
+
 export function triageDefect(
   id: number,
   body: { severity?: string; moduleName?: string; assigneeId?: number; triageNote?: string },

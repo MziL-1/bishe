@@ -8,6 +8,7 @@ import {
   listDefects,
   retractRoomMessage,
   sendRoomMessage,
+  syncSuggestion,
   transitionDefect,
   triageDefect,
   type Defect,
@@ -105,6 +106,16 @@ async function confirmTriage(defect: Defect): Promise<void> {
     });
     triagingId.value = null;
     flash(`缺陷 #${defect.id} 已分诊`);
+    await loadDefects();
+  } catch (e) {
+    fail(e);
+  }
+}
+
+async function pullSuggestion(defect: Defect): Promise<void> {
+  try {
+    await syncSuggestion(defect.id);
+    flash(`已同步缺陷 #${defect.id} 的 Agent 预分诊建议`);
     await loadDefects();
   } catch (e) {
     fail(e);
@@ -293,6 +304,10 @@ onUnmounted(() => {
             <td>
               <strong>{{ d.title }}</strong>
               <div class="dim">{{ d.description }}</div>
+              <details v-if="d.aiSuggestion" class="suggestion">
+                <summary>Agent 预分诊建议</summary>
+                <div class="dim">{{ d.aiSuggestion }}</div>
+              </details>
             </td>
             <td>{{ d.severity }}</td>
             <td><span class="badge">{{ d.statusLabel ?? d.status }}</span></td>
@@ -314,6 +329,14 @@ onUnmounted(() => {
                   {{ ACTION_LABELS[action] }}
                 </button>
               </template>
+              <button
+                v-if="d.status === 'PENDING_TRIAGE'"
+                type="button"
+                class="ghost"
+                @click="pullSuggestion(d)"
+              >
+                同步建议
+              </button>
               <button type="button" class="ghost" @click="openRoom(d)">协同房间</button>
             </td>
           </tr>

@@ -8,6 +8,7 @@ import com.groupchat.thesis.defect.dto.DefectUpdateRequest;
 import com.groupchat.thesis.defect.dto.StartRequest;
 import com.groupchat.thesis.defect.dto.SuggestionRequest;
 import com.groupchat.thesis.defect.dto.TriageRequest;
+import com.groupchat.thesis.room.RoomBindingService;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -25,9 +26,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class DefectController {
 
   private final DefectService service;
+  private final RoomBindingService rooms;
 
-  public DefectController(DefectService service) {
+  public DefectController(DefectService service, RoomBindingService rooms) {
     this.service = service;
+    this.rooms = rooms;
   }
 
   @GetMapping("/projects/{projectId}/defects")
@@ -67,6 +70,16 @@ public class DefectController {
       @PathVariable Long id,
       @Valid @RequestBody SuggestionRequest req) {
     return ApiResponse.ok(service.saveSuggestion(id, req));
+  }
+
+  /** 从缺陷房间的 Agent 回复中同步预分诊建议；只写建议不改状态。 */
+  @PostMapping("/defects/{id}/suggestion/sync")
+  public ApiResponse<DefectResponse> syncSuggestion(@PathVariable Long id) {
+    String suggestion = rooms.latestAgentSuggestion("defect-" + id);
+    if (suggestion == null || suggestion.isBlank()) {
+      throw new IllegalStateException("房间中还没有 Agent 预分诊建议");
+    }
+    return ApiResponse.ok(service.saveSuggestion(id, new SuggestionRequest(suggestion)));
   }
 
   @PostMapping("/defects/{id}/triage")

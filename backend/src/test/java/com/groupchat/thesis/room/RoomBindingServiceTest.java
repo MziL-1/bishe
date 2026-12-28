@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -130,5 +131,32 @@ class RoomBindingServiceTest {
   void snapshotDelegatesToBridge() {
     when(bridge.room("defect-5")).thenReturn(Map.of("id", "defect-5"));
     assertEquals("defect-5", service.snapshot("defect-5").get("id"));
+  }
+
+  @Test
+  void bindSendsTriagePromptToAgent() {
+    when(defects.selectById(5L)).thenReturn(defect(5L));
+    when(rooms.selectOne(any())).thenReturn(null);
+    when(bridge.createRoom(any(), anyInt())).thenReturn(Map.of("id", "defect-5"));
+    when(rooms.insert(any(CollaborationRoom.class))).thenReturn(1);
+
+    service.bindDefectRoom(5L);
+
+    ArgumentCaptor<String> prompt = ArgumentCaptor.forClass(String.class);
+    verify(bridge).sendMessage(eq("defect-5"), prompt.capture(), anyList());
+    assertTrue(prompt.getValue().startsWith("@agent-1 "));
+    assertTrue(prompt.getValue().contains("登录失败"));
+  }
+
+  @Test
+  void latestAgentSuggestionPicksLastNonRetractedAgentReply() {
+    when(bridge.room("defect-5")).thenReturn(Map.of("messages", List.of(
+        Map.of("kind", "human", "text", "@agent-1 请分诊"),
+        Map.of("kind", "agent", "text", "严重度：MAJOR"),
+        Map.of("kind", "agent", "text", "严重度：BLOCKER", "retracted", true),
+        Map.of("kind", "agent", "text", "严重度：CRITICAL，指派：开发B"))));
+
+    assertEquals("严重度：CRITICAL，指派：开发B",
+        service.latestAgentSuggestion("defect-5"));
   }
 }

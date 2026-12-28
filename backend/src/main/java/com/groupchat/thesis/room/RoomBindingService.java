@@ -20,6 +20,9 @@ import org.springframework.web.client.RestClientResponseException;
 @Service
 public class RoomBindingService {
 
+  /** Node 按需建房时生成的第一个 Agent 名（见 POST /api/rooms agentSessions）。 */
+  private static final String TRIAGE_AGENT = "agent-1";
+
   private final CollaborationRoomMapper rooms;
   private final DefectMapper defects;
   private final GroupChatClient bridge;
@@ -60,6 +63,7 @@ public class RoomBindingService {
     room.setOwnerUserId(defect.getReporterId());
     room.setCreatedAt(LocalDateTime.now());
     rooms.insert(room);
+    sendTriagePrompt(roomId, defect);
     return RoomBindingResponse.from(room);
   }
 
@@ -113,6 +117,43 @@ public class RoomBindingService {
     } catch (RestClientException e) {
       throw new BridgeException("撤回协同消息失败：" + e.getMessage(), e);
     }
+  }
+
+  /** 房间建好后把缺陷正文定向发给分诊 Agent；失败不影响绑定本身，可重试同步建议。 */
+  private void sendTriagePrompt(String roomId, Defect defect) {
+    String prompt =
+        "@" + TRIAGE_AGENT + " 请依据项目知识库对本缺陷做预分诊，"
+            + "给出结构化建议（严重度/模块/指派谁/可能原因）：\n"
+            + "缺陷 #" + defect.getId() + " " + defect.getTitle() + "\n"
+            + (defect.getDescription() == null ? "" : defect.getDescription());
+    try {
+      bridge.sendMessage(roomId, prompt, List.of());
+    } catch (RestClientException ignored) {
+      // 房间已建立，用户可在前端重试同步建议
+    }
+  }
+
+  /**
+   * 从 Node 房间快照里取最后一条未被撤回、非迟到的 Agent 预分诊建议。
+   * JavaWeb 不直接消费 SSE，而是把建议显式同步到 defect.ai_suggestion，最终裁决权仍在人。
+   */
+  public String latestAgentSuggestion(String roomId) {
+    Object raw = snapshot(roomId).get("messages");
+    if (!(raw instanceof List<?> list)) {
+      return null;
+    }
+    String found = null;
+    for (Object item : list) {
+      if (!(item instanceof Map<?, ?> message)) continue;
+      if (!"agent".equals(message.get("kind"))) continue;
+      if (Boolean.TRUE.equals(message.get("retracted"))
+          || Boolean.TRUE.equals(message.get("late"))) continue;
+      if (!(message.get("text") instanceof String text)) continue;
+      if (text.contains("严重度") || text.contains("预分诊") || text.contains("指派")) {
+        found = text;
+      }
+    }
+    return found;
   }
 
   private CollaborationRoom findRoom(String roomId) {
