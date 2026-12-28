@@ -24,6 +24,12 @@ public class GlobalExceptionHandler {
     return ResponseEntity.badRequest().body(ApiResponse.error(400, e.getMessage()));
   }
 
+  @ExceptionHandler(ForbiddenException.class)
+  public ResponseEntity<ApiResponse<Void>> handleForbidden(ForbiddenException e) {
+    return ResponseEntity.status(HttpStatus.FORBIDDEN)
+        .body(ApiResponse.error(403, e.getMessage()));
+  }
+
   @ExceptionHandler(BridgeException.class)
   public ResponseEntity<ApiResponse<Void>> handleBridge(BridgeException e) {
     return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
