@@ -158,7 +158,7 @@ public class KnowledgeService {
     request.put("name", "项目 " + project.getName());
     request.put("members", List.of(Map.of("name", "you", "type", "human")));
     try {
-      bridge.createRoom(request);
+      bridge.createRoom(request, 2);
     } catch (RestClientResponseException e) {
       if (e.getStatusCode().value() == 409) {
         try {

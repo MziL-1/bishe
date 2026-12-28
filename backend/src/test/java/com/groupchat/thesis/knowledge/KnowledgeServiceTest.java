@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.verify;
@@ -98,7 +99,7 @@ class KnowledgeServiceTest {
   void projectionReplacesRoomMemoryWithFormattedNotes() {
     when(projects.selectById(1L)).thenReturn(project(1L));
     when(rooms.selectOne(any())).thenReturn(null);
-    when(bridge.createRoom(any())).thenReturn(Map.of("id", "proj-1"));
+    when(bridge.createRoom(any(), eq(2))).thenReturn(Map.of("id", "proj-1"));
     when(rooms.insert(any(CollaborationRoom.class))).thenReturn(1);
     when(knowledge.selectList(any()))
         .thenReturn(List.of(entry(1L, "MODULE", "渲染", "src/render")));
@@ -121,7 +122,7 @@ class KnowledgeServiceTest {
   void projectionReusesRoomWhenNodeReturns409() {
     when(projects.selectById(1L)).thenReturn(project(1L));
     when(rooms.selectOne(any())).thenReturn(null);
-    when(bridge.createRoom(any()))
+    when(bridge.createRoom(any(), anyInt()))
         .thenThrow(HttpClientErrorException.create(
             HttpStatus.CONFLICT, "conflict", HttpHeaders.EMPTY, new byte[0], null));
     when(bridge.room("proj-1")).thenReturn(Map.of("id", "proj-1"));
