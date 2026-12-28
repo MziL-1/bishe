@@ -123,7 +123,7 @@ public class RoomBindingService {
 
   private void ensureNodeRoom(String roomId, Map<String, Object> request) {
     try {
-      bridge.createRoom(request);
+      bridge.createRoom(request, 2);
     } catch (RestClientResponseException e) {
       if (e.getStatusCode().value() == 409) {
         // Node 侧已存在同名房间：确认可读后继续落库（幂等）。

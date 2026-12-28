@@ -69,12 +69,24 @@ public class GroupChatClient {
    * @param request { id, name, members, maxTurns?, contextHistoryCount? }
    * @return RoomInfo { id, name, members, messages }
    */
-  @SuppressWarnings("unchecked")
   public Map<String, Object> createRoom(Map<String, Object> request) {
+    return createRoom(request, 0);
+  }
+
+  /**
+   * 建房时按需让 Node 创建 `agentSessions` 个独占 OpenCode 会话（agent-1、agent-2…）。
+   * Node 未实现该可选字段时会忽略，保持向前兼容。
+   */
+  @SuppressWarnings("unchecked")
+  public Map<String, Object> createRoom(Map<String, Object> request, int agentSessions) {
+    Map<String, Object> body = new java.util.LinkedHashMap<>(request);
+    if (agentSessions > 0) {
+      body.put("agentSessions", agentSessions);
+    }
     return http.post()
         .uri("/api/rooms")
         .contentType(MediaType.APPLICATION_JSON)
-        .body(request)
+        .body(body)
         .retrieve()
         .body(Map.class);
   }

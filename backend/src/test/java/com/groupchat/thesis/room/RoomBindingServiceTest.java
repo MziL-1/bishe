@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -58,7 +60,7 @@ class RoomBindingServiceTest {
   void bindCreatesNodeRoomAndPersistsMapping() {
     when(defects.selectById(5L)).thenReturn(defect(5L));
     when(rooms.selectOne(any())).thenReturn(null);
-    when(bridge.createRoom(any())).thenReturn(Map.of("id", "defect-5"));
+    when(bridge.createRoom(any(), anyInt())).thenReturn(Map.of("id", "defect-5"));
     when(rooms.insert(any(CollaborationRoom.class))).thenReturn(1);
 
     RoomBindingResponse binding = service.bindDefectRoom(5L);
@@ -70,7 +72,7 @@ class RoomBindingServiceTest {
 
     @SuppressWarnings("unchecked")
     ArgumentCaptor<Map<String, Object>> request = ArgumentCaptor.forClass(Map.class);
-    verify(bridge).createRoom(request.capture());
+    verify(bridge).createRoom(request.capture(), eq(2));
     assertEquals("defect-5", request.getValue().get("id"));
     assertEquals(List.of(Map.of("name", "you", "type", "human")),
         request.getValue().get("members"));
@@ -104,7 +106,7 @@ class RoomBindingServiceTest {
         HttpStatus.CONFLICT, "Conflict", HttpHeaders.EMPTY,
         "{\"error\":\"room exists\"}".getBytes(StandardCharsets.UTF_8),
         StandardCharsets.UTF_8);
-    when(bridge.createRoom(any())).thenThrow(conflict);
+    when(bridge.createRoom(any(), anyInt())).thenThrow(conflict);
     when(bridge.room("defect-5")).thenReturn(Map.of("id", "defect-5"));
     when(rooms.insert(any(CollaborationRoom.class))).thenReturn(1);
 

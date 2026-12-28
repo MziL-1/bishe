@@ -220,7 +220,7 @@ public class PersonalGoalService {
                 "type",
                 "human")));
     try {
-      bridge.createRoom(request);
+      bridge.createRoom(request, 2);
     } catch (RestClientResponseException e) {
       if (e.getStatusCode().value() != 409 || callRoomIfExists(roomId) == null) {
         throw new BridgeException("创建个人目标房间失败：" + e.getResponseBodyAsString(), e);

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
@@ -63,7 +64,7 @@ class PersonalGoalServiceTest {
 
   @Test
   void createGeneratesValidRoomIdAndPersists() {
-    when(bridge.createRoom(any())).thenReturn(Map.of("id", "goal-3-1"));
+    when(bridge.createRoom(any(), anyInt())).thenReturn(Map.of("id", "goal-3-1"));
     when(rooms.insert(any(CollaborationRoom.class))).thenReturn(1);
 
     PersonalGoalResponse created = service.create(ALICE, new GoalCreateRequest("写完开题报告"));
@@ -74,7 +75,7 @@ class PersonalGoalServiceTest {
 
     @SuppressWarnings("unchecked")
     ArgumentCaptor<Map<String, Object>> request = ArgumentCaptor.forClass(Map.class);
-    verify(bridge).createRoom(request.capture());
+    verify(bridge).createRoom(request.capture(), eq(2));
     assertTrue(request.getValue().get("id").toString().startsWith("goal-3-"));
     assertEquals(List.of(Map.of("name", "Alice", "type", "human")),
         request.getValue().get("members"));
