@@ -77,7 +77,7 @@ GroupChatThesis/
   - `POST /api/defects/{id}/start`、`/submit-acceptance`、`/accept`、`/reject`、`/rework`
   - 规则：只有待分诊可删/存建议，已关闭不可改，状态流转只走状态机；Agent 不直接改状态。
 - 缺陷 ↔ Node 房间映射与消息代理（`RoomBindingService` / `RoomController`）：
-  - `POST/GET /api/defects/{id}/room`（幂等绑定 `defect:<id>`；Node 返回 409 时复用已有房间）
+  - `POST/GET /api/defects/{id}/room`（幂等绑定 `defect-<id>`；Node 返回 409 时复用已有房间）
   - `GET /api/rooms/{roomId}`、`POST /api/rooms/{roomId}/messages`、`POST /api/rooms/{roomId}/retract`
 - SSE 转发：`GET /api/events`（`GroupChatEventRelay` 订阅 Node `/api/events` 并重连，浏览器只连 JavaWeb）。
 - 前端缺陷看板（`frontend/src/views/DefectBoard.vue`）：提缺陷、列表、分诊/开始/提交验收/通过/打回/重新处理、打开协同房间并实时看消息（含撤回、成员状态）。

@@ -33,14 +33,14 @@ public class RoomBindingService {
     this.bridge = bridge;
   }
 
-  /** 幂等绑定：缺陷 #id ↔ roomId `defect:<id>`；Node 侧房间已存在（409）时复用。 */
+  /** 幂等绑定：缺陷 #id ↔ roomId `defect-<id>`；Node 侧房间已存在（409）时复用。 */
   @Transactional
   public RoomBindingResponse bindDefectRoom(Long defectId) {
     Defect defect = defects.selectById(defectId);
     if (defect == null) {
       throw new IllegalArgumentException("缺陷不存在：" + defectId);
     }
-    String roomId = "defect:" + defectId;
+    String roomId = "defect-" + defectId;
     CollaborationRoom existing = findRoom(roomId);
     if (existing != null) {
       return RoomBindingResponse.from(existing);
@@ -64,7 +64,7 @@ public class RoomBindingService {
   }
 
   public RoomBindingResponse getDefectRoom(Long defectId) {
-    CollaborationRoom room = findRoom("defect:" + defectId);
+    CollaborationRoom room = findRoom("defect-" + defectId);
     if (room == null) {
       throw new IllegalArgumentException("缺陷尚未绑定协同房间：" + defectId);
     }

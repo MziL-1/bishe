@@ -110,7 +110,7 @@ CREATE TABLE IF NOT EXISTS defect (
 -- 房间绑定：roomId 与业务实体 1:1（一个 OpenCode 会话只属于一个房间）
 CREATE TABLE IF NOT EXISTS collaboration_room (
   id            BIGINT       NOT NULL AUTO_INCREMENT,
-  room_id       VARCHAR(64)  NOT NULL COMMENT 'Node 侧 roomId：proj:<projectId> / goal:<goalId> / defect:<defectId>',
+  room_id       VARCHAR(64)  NOT NULL COMMENT 'Node 侧 roomId：proj-<projectId> / goal-<goalId> / defect-<defectId>',
   scope_type    VARCHAR(16)  NOT NULL COMMENT 'TEAM_DEFECT / PERSONAL_GOAL',
   project_id    BIGINT       NULL,
   defect_id     BIGINT       NULL,

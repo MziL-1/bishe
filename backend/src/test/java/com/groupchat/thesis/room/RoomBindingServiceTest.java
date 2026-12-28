@@ -58,12 +58,12 @@ class RoomBindingServiceTest {
   void bindCreatesNodeRoomAndPersistsMapping() {
     when(defects.selectById(5L)).thenReturn(defect(5L));
     when(rooms.selectOne(any())).thenReturn(null);
-    when(bridge.createRoom(any())).thenReturn(Map.of("id", "defect:5"));
+    when(bridge.createRoom(any())).thenReturn(Map.of("id", "defect-5"));
     when(rooms.insert(any(CollaborationRoom.class))).thenReturn(1);
 
     RoomBindingResponse binding = service.bindDefectRoom(5L);
 
-    assertEquals("defect:5", binding.roomId());
+    assertEquals("defect-5", binding.roomId());
     assertEquals("TEAM_DEFECT", binding.scopeType());
     assertEquals(5L, binding.defectId());
     assertEquals(7L, binding.ownerUserId());
@@ -71,7 +71,7 @@ class RoomBindingServiceTest {
     @SuppressWarnings("unchecked")
     ArgumentCaptor<Map<String, Object>> request = ArgumentCaptor.forClass(Map.class);
     verify(bridge).createRoom(request.capture());
-    assertEquals("defect:5", request.getValue().get("id"));
+    assertEquals("defect-5", request.getValue().get("id"));
     assertEquals(List.of(Map.of("name", "you", "type", "human")),
         request.getValue().get("members"));
     verify(rooms).insert(any(CollaborationRoom.class));
@@ -81,7 +81,7 @@ class RoomBindingServiceTest {
   void bindIsIdempotentWhenMappingExists() {
     CollaborationRoom existing = new CollaborationRoom();
     existing.setId(1L);
-    existing.setRoomId("defect:5");
+    existing.setRoomId("defect-5");
     existing.setScopeType("TEAM_DEFECT");
     existing.setDefectId(5L);
     existing.setProjectId(1L);
@@ -91,7 +91,7 @@ class RoomBindingServiceTest {
 
     RoomBindingResponse binding = service.bindDefectRoom(5L);
 
-    assertEquals("defect:5", binding.roomId());
+    assertEquals("defect-5", binding.roomId());
     verify(bridge, never()).createRoom(any());
     verify(rooms, never()).insert(any(CollaborationRoom.class));
   }
@@ -105,28 +105,28 @@ class RoomBindingServiceTest {
         "{\"error\":\"room exists\"}".getBytes(StandardCharsets.UTF_8),
         StandardCharsets.UTF_8);
     when(bridge.createRoom(any())).thenThrow(conflict);
-    when(bridge.room("defect:5")).thenReturn(Map.of("id", "defect:5"));
+    when(bridge.room("defect-5")).thenReturn(Map.of("id", "defect-5"));
     when(rooms.insert(any(CollaborationRoom.class))).thenReturn(1);
 
     RoomBindingResponse binding = service.bindDefectRoom(5L);
-    assertEquals("defect:5", binding.roomId());
+    assertEquals("defect-5", binding.roomId());
   }
 
   @Test
   void sendMessageRequiresTextAndProxiesImages() {
     assertThrows(IllegalArgumentException.class,
-        () -> service.sendMessage("defect:5", Map.of("text", "  ")));
+        () -> service.sendMessage("defect-5", Map.of("text", "  ")));
 
-    when(bridge.sendMessage("defect:5", "有图", List.of(Map.of("name", "a.png"))))
+    when(bridge.sendMessage("defect-5", "有图", List.of(Map.of("name", "a.png"))))
         .thenReturn(Map.of("echo", "ok"));
-    Map<String, Object> result = service.sendMessage("defect:5",
+    Map<String, Object> result = service.sendMessage("defect-5",
         Map.of("text", "有图", "images", List.of(Map.of("name", "a.png"))));
     assertTrue(result.containsKey("echo"));
   }
 
   @Test
   void snapshotDelegatesToBridge() {
-    when(bridge.room("defect:5")).thenReturn(Map.of("id", "defect:5"));
-    assertEquals("defect:5", service.snapshot("defect:5").get("id"));
+    when(bridge.room("defect-5")).thenReturn(Map.of("id", "defect-5"));
+    assertEquals("defect-5", service.snapshot("defect-5").get("id"));
   }
 }
