@@ -15,6 +15,7 @@ import {
   type GroupMessage,
   type RoomBinding,
 } from "../api/defects";
+import { getToken } from "../api/http";
 
 const SEVERITIES = ["BLOCKER", "CRITICAL", "MAJOR", "MINOR", "TRIVIAL"];
 
@@ -173,7 +174,7 @@ async function retract(id: string): Promise<void> {
 }
 
 function connectEvents(): void {
-  source = new EventSource("/api/events");
+  source = new EventSource("/api/events?token=" + encodeURIComponent(getToken() ?? ""));
   source.onmessage = (event) => {
     try {
       const payload = JSON.parse(event.data) as {
